@@ -51,7 +51,9 @@ object PhotoStream {
     /** Decodes a picked photo, sampled to a manageable size, then fitted for the watch. */
     fun decode(content: ContentResolver, uri: Uri): Bitmap? {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        content.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) } ?: return null
+        // bounds mode returns a null bitmap on purpose: only the stream result would be null here,
+        // so the old "?: return null" rejected every readable photo
+        content.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
         var sample = 1
         while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= MAX_SIDE) sample *= 2
